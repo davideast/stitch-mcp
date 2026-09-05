@@ -127,12 +127,16 @@ stitch-mcp <command>
 | `serve -p <id>` | Preview project screens locally |
 | `screens -p <id>` | Browse screens in terminal |
 | `view` | Interactive resource browser |
+| `dashboard` | Run the local account and quota dashboard |
 | **Build** | |
 | `site -p <id>` | Generate Astro project from screens |
 | `snapshot` | Save screen state to file |
 | **Integration** | |
 | `tool [name]` | Invoke MCP tools from CLI |
 | `proxy` | Run MCP proxy for agents |
+| `accounts list|test|enable|disable` | Manage API-key accounts |
+| `pool status|reset` | Inspect or reset pool state |
+| `projects` | Aggregate projects across accounts |
 
 Run any command with `--help` for full options.
 
@@ -149,6 +153,25 @@ npx @_davideast/stitch-mcp init
 ```bash
 export STITCH_API_KEY="your-api-key"
 ```
+
+**Multiple API-key accounts:** Configure account IDs as references to environment variables. Secrets stay outside the pool configuration:
+
+```bash
+export STITCH_ACCOUNTS='[{"id":"personal","env":"STITCH_API_KEY_PERSONAL"},{"id":"work","env":"STITCH_API_KEY_WORK"}]'
+export STITCH_API_KEY_PERSONAL="your-personal-api-key"
+export STITCH_API_KEY_WORK="your-work-api-key"
+export STITCH_ACCOUNT_STRATEGY="least_used"
+```
+
+`STITCH_ACCOUNT_STRATEGY` accepts `least_used` (default) or `round_robin`. Project affinity and account health are stored in `~/.stitch-mcp/account-pool.json`.
+
+Start the local dashboard:
+
+```bash
+stitch-mcp dashboard
+```
+
+Open the dashboard's **Quota bridge** section, copy the script, and run it from the signed-in Stitch Settings page. The bridge sends only quota numbers to localhost; browser cookies remain in Stitch.
 
 **Manual (existing gcloud):** If you already have gcloud configured:
 
@@ -178,6 +201,10 @@ Then use the proxy with `STITCH_USE_SYSTEM_GCLOUD=1`:
 
 | Variable | Description |
 |----------|-------------|
+| `STITCH_ACCOUNTS` | JSON or `id:ENV_VAR` references for multiple API-key accounts |
+| `STITCH_ACCOUNT_STRATEGY` | Account selection strategy: `least_used` or `round_robin` |
+| `STITCH_POOL_STATE_FILE` | Optional pool state path override |
+| `STITCH_ACCOUNT_COOLDOWN_MS` | Optional 429 cooldown duration in milliseconds |
 | `STITCH_API_KEY` | API key for direct authentication (skips OAuth) |
 | `STITCH_ACCESS_TOKEN` | Pre-existing access token |
 | `STITCH_USE_SYSTEM_GCLOUD` | Use system gcloud config instead of isolated config |

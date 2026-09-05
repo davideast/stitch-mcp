@@ -24,9 +24,9 @@
   ],
   "scripts": {
     "build": "bun run scripts/build.ts && tsc -p tsconfig.build.json && bun scripts/generate-bin.ts",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
     "dev": "bun run src/cli.ts",
     "test": "bun test --preload ./tests/setup.ts",
-    "prepublishOnly": "bun run build",
     "verify-pack": "bun scripts/verify-pack.ts",
     "release": "np"
   },

@@ -1,5 +1,4 @@
-import { describe, test, expect, beforeEach, afterEach } from 'bun:test';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { appendEvent } from './append.js';
@@ -61,7 +60,9 @@ describe('appendEvent', () => {
   });
 
   test('returns EVENT_WRITE_FAILED when destination cannot be written', async () => {
-    const r = await appendEvent('/proc/cannot-write-here/x.jsonl', validEvent);
+    const blockedParent = join(root, 'blocked');
+    await writeFile(blockedParent, 'not-a-directory');
+    const r = await appendEvent(join(blockedParent, 'events.jsonl'), validEvent);
     expect(r.success).toBe(false);
     if (r.success) return;
     expect(r.error.code).toBe('EVENT_WRITE_FAILED');

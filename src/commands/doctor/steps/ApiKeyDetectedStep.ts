@@ -23,10 +23,7 @@ export class ApiKeyDetectedStep implements CommandStep<DoctorContext> {
       return { success: false, error: new Error(message) };
     }
 
-    const masked = apiKey.length > 7
-      ? `${apiKey.slice(0, 4)}...${apiKey.slice(-3)}`
-      : '***';
-    const message = `Detected (${masked})`;
+    const message = 'Detected';
     context.checks.push({
       name: 'API Key',
       passed: true,
