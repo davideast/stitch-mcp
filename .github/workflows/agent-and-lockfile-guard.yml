@@ -1,0 +1,50 @@
+name: Agent Config & Lockfile Guard
+
+on:
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.mcp.json'
+      - '.claude/**'
+      - '.cursor/**'
+      - '.agents/**'
+      - 'bun.lock'
+      - '.github/workflows/agent-and-lockfile-guard.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  agent-config-guard:
+    name: Audit AI agent configs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run agent-config-guard
+        uses: vovanmix-oss/agent-config-guard@v1
+        with:
+          path: '.'
+          fail-on: 'error'
+          format: 'github'
+          sarif-output: 'agent-config-guard.sarif'
+      - name: Upload SARIF results
+        if: always() && hashFiles('agent-config-guard.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'agent-config-guard.sarif'
+
+  lockguard-ci:
+    name: Audit lockfile integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run lockguard-ci
+        uses: vovanmix-oss/lockguard-ci@v1
+        with:
+          head-lockfile: 'bun.lock'
+          min-age-hours: '72'
+          format: 'markdown'
